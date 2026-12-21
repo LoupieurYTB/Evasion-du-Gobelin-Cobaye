@@ -5,7 +5,9 @@ public class Character : MonoBehaviour {
     [SerializeField] private float vitesse;
     [SerializeField] private float freinage;
     [SerializeField] private float saut;
-    [SerializeField] private float pv;
+    [SerializeField] private float vieMax;
+    [SerializeField] public float vie;
+    [SerializeField] private Vector2 reaparition;
 
     private Rigidbody2D body;
     private SpriteRenderer spriteRenderer;
@@ -14,21 +16,22 @@ public class Character : MonoBehaviour {
     private InputAction keyRight;
     private InputAction keyJump;
 
-    private float multiplicateurChute = 2.5f; // Plus le chiffre est haut, plus il accélère vite
-    private float vitesseChuteMax = -20f; // Limite pour éviter de tomber trop vite
+    //private float multiplicateurChute = 2.5f; // Plus le chiffre est haut, plus il accélère vite
+    //private float vitesseChuteMax = -20f; // Limite pour éviter de tomber trop vite
 
     private Transform pointPieds;
     private float rayonDetection = 0.2f; // Taille de la zone sous les pieds
-    private LayerMask layerFloor;
+    private LayerMask layerGround;
 
-    private bool collisionDetected = false;
+    private bool touchingDanger = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
         body = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
-        pointPieds = transform.Find("GroundCheck");
-        layerFloor = LayerMask.GetMask("Floor");
+        pointPieds = transform.Find("Feet");
+        layerGround = LayerMask.GetMask("Ground");
+        vie = vieMax;
 
         keyRight = InputSystem.actions.FindAction("Droite");
         keyLeft = InputSystem.actions.FindAction("Gauche");
@@ -42,12 +45,20 @@ public class Character : MonoBehaviour {
     // Update is called once per frame
     void Update() {
         deplacement(vitesse, saut);
-        gererChute();
+        //gererChute();
 
-        Debug.Log("PV : " + pv);
+        if (touchingDanger) {
+            vie = 0;
+        }
+
+        if (vie <= 0) {
+            respawn(reaparition, vieMax);
+        }
+
+        Debug.Log("PV : " + vie);
     }
 
-    private void gererChute() {
+    /*private void gererChute() {
         if (body.linearVelocity.y < 0) {
             body.linearVelocity += Vector2.up * Physics2D.gravity.y * (multiplicateurChute - 1) * Time.deltaTime;
 
@@ -55,24 +66,29 @@ public class Character : MonoBehaviour {
                 body.linearVelocity = new Vector2(body.linearVelocity.x, vitesseChuteMax);
             }
         }
-    }
+    }*/
 
     // Détecter si les pieds touchent le sol
     private bool isOnGround() {
-        return Physics2D.OverlapCircle(pointPieds.position, rayonDetection, layerFloor);
+        return Physics2D.OverlapCircle(pointPieds.position, rayonDetection, layerGround);
     }
 
     // Détecter la collision avec le niveau
     private void OnCollisionEnter2D(Collision2D collision){
-        if (collision.gameObject.CompareTag("Level")){
-            collisionDetected = true;
+        if (collision.gameObject.CompareTag("Danger")){
+            touchingDanger = true;
         }
     }
 
     private void OnCollisionExit2D(Collision2D collision){
-        if (collision.gameObject.CompareTag("Level")){
-            collisionDetected = false;
+        if (collision.gameObject.CompareTag("Danger")){
+            touchingDanger = false;
         }
+    }
+
+    private void respawn(Vector2 reaparition, float vieMax) {
+        transform.position = reaparition;
+        vie = vieMax;
     }
 
     public void droite(float vitesse) {

@@ -5,15 +5,16 @@ TagManager:
   serializedVersion: 3
   tags:
   - Level
+  - Danger
   layers:
   - Default
   - TransparentFX
   - Ignore Raycast
-  - Floor
+  - Ground
   - Water
   - UI
-  - 
-  - 
+  - Enemy
+  - Character
   - 
   - 
   - 

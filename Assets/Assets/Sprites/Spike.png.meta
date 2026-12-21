@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 4b816c8f3d1743842bb30d5bed22168f
+guid: bcefdf969be948047a41dcab4802929f
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5807826045877740061
-    second: Opened Cage_0
+      213: -5159362228428509745
+    second: Spike_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,13 +139,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Opened Cage_0
+      name: Spike_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 242
-        height: 196
+        width: 107
+        height: 107
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -154,8 +154,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 3ed12328bf4766fa0800000000000000
-      internalID: -5807826045877740061
+      spriteID: fcd63f283634668b0800000000000000
+      internalID: -5159362228428509745
       vertices: []
       indices: 
       edges: []
@@ -174,7 +174,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Opened Cage_0: -5807826045877740061
+      Spike_0: -5159362228428509745
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
