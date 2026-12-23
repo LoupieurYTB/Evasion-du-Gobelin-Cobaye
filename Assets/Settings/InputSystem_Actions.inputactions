@@ -125,6 +125,26 @@
                     "interactions": "",
                     "initialStateCheck": true,
                     "priority": 0
+                },
+                {
+                    "name": "Grimper",
+                    "type": "Value",
+                    "id": "9d64a898-1f7c-448c-a65d-f2479d736732",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true,
+                    "priority": 0
+                },
+                {
+                    "name": "Attraper",
+                    "type": "Value",
+                    "id": "6eddc835-29da-4dc6-82fc-4c6d69d76d69",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": true,
+                    "priority": 0
                 }
             ],
             "bindings": [
@@ -658,12 +678,45 @@
                 },
                 {
                     "name": "",
-                    "id": "5e6ef101-3ca4-4af5-aa5a-27db83372dd4",
+                    "id": "2578c623-88ee-4124-b8bb-1f7cb13556db",
                     "path": "<Keyboard>/space",
                     "interactions": "",
                     "processors": "",
                     "groups": ";Keyboard&Mouse",
-                    "action": "Sauter",
+                    "action": "Grimper",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "4ed77f91-f39f-42fc-9ec1-5a2e8205553a",
+                    "path": "<Joystick>/stick/y",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick;Touch",
+                    "action": "Grimper",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3a8eff7b-af45-48f2-8333-c1e4f5bc09e5",
+                    "path": "<Keyboard>/e",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Keyboard&Mouse",
+                    "action": "Attraper",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "abf3863a-ca78-4599-b8a2-1c613be092ed",
+                    "path": "<Joystick>/trigger",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": ";Joystick",
+                    "action": "Attraper",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

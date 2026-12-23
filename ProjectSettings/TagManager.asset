@@ -6,6 +6,9 @@ TagManager:
   tags:
   - Level
   - Danger
+  - Key
+  - Enemy
+  - Checkpoint
   layers:
   - Default
   - TransparentFX
@@ -15,7 +18,7 @@ TagManager:
   - UI
   - Enemy
   - Character
-  - 
+  - Crate
   - 
   - 
   - 
