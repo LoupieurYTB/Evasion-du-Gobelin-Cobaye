@@ -11,7 +11,9 @@ public class Character : MonoBehaviour {
     [SerializeField] private Vector2 reaparition;
 
     private Rigidbody2D body;
-    private SpriteRenderer spriteRenderer;
+
+    //private SpriteRenderer spriteRenderer;
+    public bool returned = false;
 
     private InputAction keyLeft;
     private InputAction keyRight;
@@ -22,19 +24,24 @@ public class Character : MonoBehaviour {
     //private float multiplicateurChute = 2.5f; // Plus le chiffre est haut, plus il accélère vite
     //private float vitesseChuteMax = -20f; // Limite pour éviter de tomber trop vite
 
+    //private Transform pointYeux;
+    //private float rayonDetectionYeux = 0.8f; // Taille de la zone vers les yeux
+    private Transform pointBras;
+    private float rayonDetectionBras = 0.3f; // Taille de la zone des bras (devant)
+    private float rayonDetectionBras2 = 0.6f; // Taille de la zone des bras (devant et en bas)
     private Transform pointPieds;
     private float rayonDetectionPieds = 0.2f; // Taille de la zone sous les pieds
-    private Transform pointCorps;
-    private float rayonDetectionCorps = 0.4f; // Taille de la zone du corps
-    private Transform pointYeux;
-    private float rayonDetectionYeux = 0.8f; // Taille de la zone vers les yeux
+    private Transform pointTenirObjet;
     private LayerMask layerGround;
     private LayerMask layerCrate;
 
     private GameObject key;
     public bool cleRecup = false;
 
-    public GameObject crate;
+    public GameObject crate = null;
+    private Rigidbody2D crateRb;
+    private Collider2D crateToTake;
+    private Collider2D crateCl;
 
     private Checkpoint checkpoint;
     public int checkpointNumero = 0;
@@ -45,10 +52,11 @@ public class Character : MonoBehaviour {
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
         body = GetComponent<Rigidbody2D>();
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        //spriteRenderer = GetComponent<SpriteRenderer>();
+        //pointYeux = transform.Find("Eyes");
+        pointBras = transform.Find("Arms");
         pointPieds = transform.Find("Feet");
-        pointCorps = transform.Find("Body");
-        pointYeux = transform.Find("Eyes");
+        pointTenirObjet = transform.Find("Holding");
         layerGround = LayerMask.GetMask("Ground");
         layerCrate = LayerMask.GetMask("Crate");
         key = GameObject.FindGameObjectWithTag("Key");
@@ -69,12 +77,14 @@ public class Character : MonoBehaviour {
     void Update() {
         deplacement(vitesse, saut);
         //gererChute();
-        if (toAwall() && keyClimb.IsPressed() && (keyLeft.IsPressed() || keyRight.IsPressed())) {
+        if (isTouchingWall() && crate == null && keyClimb.IsPressed() && (keyLeft.IsPressed() || keyRight.IsPressed())) {
             grimper(vitesseGrimpe);
         }
-        if (lookAcrate() && keyGrab.WasPressedThisFrame()) {
-            Debug.Log("Prendre une boîte");
+        if (keyGrab.WasPressedThisFrame()) {
+            if (crate == null) attraperCrate();
+            else lacherCrate();
         }
+        porterCrate();
 
         if (touchingDanger) {
             degat(100,0);
@@ -107,14 +117,13 @@ public class Character : MonoBehaviour {
         return Physics2D.OverlapCircle(pointPieds.position, rayonDetectionPieds, layerGround) ||
             Physics2D.OverlapCircle(pointPieds.position, rayonDetectionPieds, layerCrate);
     }
-    private bool toAwall() {
-        return Physics2D.OverlapCircle(pointCorps.position, rayonDetectionCorps, layerGround) ||
-            Physics2D.OverlapCircle(pointCorps.position, rayonDetectionCorps, layerCrate);
+    private bool isTouchingWall() {
+        return Physics2D.OverlapCircle(pointBras.position, rayonDetectionBras, layerGround) ||
+            Physics2D.OverlapCircle(pointBras.position, rayonDetectionBras, layerCrate);
     }
-    private bool lookAcrate() {
-        //crate = // récupérer cette crate qu'on regarde pour le stocker dans la variable, pour ensuite pouvoir téléporter cette crate en permanence devant le joueur par rapport à cette variable, puis reset la variable quand on reappuie sur la touche pour grab pour relâcher la caisse
-        return Physics2D.OverlapCircle(pointYeux.position, rayonDetectionYeux, layerCrate);
-    }
+    /*private bool isLookingExitDoor() {
+        return Physics2D.OverlapCircle(pointYeux.position, rayonDetectionYeux, layerExitDoor);
+    }*/
 
     // Détecter la collision
     private void OnCollisionEnter2D(Collision2D collision){
@@ -154,12 +163,40 @@ public class Character : MonoBehaviour {
 
     }*/
 
+    private void attraperCrate() {
+        crateToTake = Physics2D.OverlapCircle(pointBras.position, rayonDetectionBras2, layerCrate);
+        if (crateToTake != null && crate == null) {
+            crate = crateToTake.gameObject; // Prendre la crate
+
+            crateRb = crate.GetComponent<Rigidbody2D>();
+            crateRb.simulated = false; // Désactive la physique à la crate
+            crateCl = crate.GetComponent<Collider2D>();
+            crateCl.isTrigger = true; // Désactive les intéractiions de la crate
+        }
+    }
+    private void porterCrate() {
+        if (crate != null) {
+            crate.transform.position = pointTenirObjet.position; // Téléporte la crate en permanence à l'endroit où le joueur tient des objets
+            crate.transform.rotation = Quaternion.identity; // Empêcher la crate de tourner
+        }
+    }
+    private void lacherCrate() {
+        if (crate != null) {
+            if (crateRb != null) {
+                crateRb.simulated = true; // Re active la physique à la crate
+                crateRb.linearVelocity = Vector2.zero;
+                crateCl.isTrigger = false; // Re active les intéractiions de la crate
+            }
+            crate = null; // Reset la variable pour relâcher la crate
+        }
+    }
+
     private void degat(float valeur, float recul) {
         if (valeur < vie) {
             vie -= valeur * Time.deltaTime * valeur;
 
             // Infliger du recul au personnage pour montrer qu'il prend des dégâts et pour éviter qu'il en subisse trop
-            if (!spriteRenderer.flipX) body.linearVelocity = new Vector2(-recul, body.linearVelocity.y);
+            if (!returned) body.linearVelocity = new Vector2(-recul, body.linearVelocity.y);
             else body.linearVelocity = new Vector2(recul, body.linearVelocity.y);
             body.linearVelocity = new Vector2(body.linearVelocity.x, recul);
         }
@@ -167,23 +204,48 @@ public class Character : MonoBehaviour {
     }
 
     private void respawn(Vector2 reaparition, float vieMax) {
+        lacherCrate(); // Lâcher la crate à sa mort
+
+        // Arrêter de bouger
+        body.linearVelocity = Vector2.zero;
+        body.angularVelocity = 0f;
+
+        // Se tp au dernier checkpoint ou au spawn
         transform.position = reaparition;
+
+        // Arrêter de détecter le toucher des éléments
         touchingDanger = false;
         touchingEnemy = false;
-        vie = vieMax;
+
+        regarderAdroite(); // Regarder à droite
+        vie = vieMax; // Remettre la vie au maximum
+
+        // Relâcher la clé et la remettre à sa position
         cleRecup = false;
         key.SetActive(true);
+    }
+
+    public void regarderAdroite() {
+        returned = false;
+        transform.eulerAngles = new Vector3(0f, 0f, 0f);
+    }
+
+    public void regarderAgauche() {
+        returned = true;
+        transform.eulerAngles = new Vector3(0f, 180f, 0f);
     }
 
     public void droite(float vitesse) {
         //transform.Translate(Vector2.right * Time.deltaTime * vitesse);
         body.linearVelocity = new Vector2(vitesse, body.linearVelocity.y);
-        spriteRenderer.flipX = false; // Regarder à droite
+        //spriteRenderer.flipX = false; // Regarder à droite
+        regarderAdroite();
     }
     public void gauche(float vitesse) {
         //transform.Translate(Vector2.left * Time.deltaTime * vitesse);
         body.linearVelocity = new Vector2(-vitesse, body.linearVelocity.y);
-        spriteRenderer.flipX = true; // Regarder à gauche
+        //spriteRenderer.flipX = true; // Regarder à gauche
+        regarderAgauche();
     }
     public void sauter(float puissance) {
         //transform.Translate(Vector2.up * Time.deltaTime * saut);
