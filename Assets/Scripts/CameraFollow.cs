@@ -5,6 +5,8 @@ public class CameraFollow : MonoBehaviour {
     [SerializeField] private Transform character;
     [SerializeField] private float decalageX;
     [SerializeField] private float vitesse;
+    [SerializeField] public float limiteMinX;
+    [SerializeField] public float limiteMaxX;
 
     private InputAction keyLeft;
     private InputAction keyRight;
@@ -35,7 +37,16 @@ public class CameraFollow : MonoBehaviour {
             transform.position.z
         );
 
+        // Limites de la caméra (pour ne pas aller trop à gauche ou trop à droite
+        positionCible.x = Mathf.Clamp(positionCible.x, limiteMinX, limiteMaxX);
+
         // Déplacement fluide de la caméra
         transform.position = Vector3.Lerp(transform.position, positionCible, vitesse * Time.deltaTime);
+    }
+
+    public void teleport(float _limiteMinX, float _limiteMaxX, float positionX, float positionY) {
+        limiteMinX = _limiteMinX;
+        limiteMaxX = _limiteMaxX;
+        transform.position = new Vector3(positionX, positionY, transform.position.z);
     }
 }

@@ -1,3 +1,5 @@
+using Unity.VisualScripting;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -24,8 +26,8 @@ public class Character : MonoBehaviour {
     //private float multiplicateurChute = 2.5f; // Plus le chiffre est haut, plus il accélère vite
     //private float vitesseChuteMax = -20f; // Limite pour éviter de tomber trop vite
 
-    //private Transform pointYeux;
-    //private float rayonDetectionYeux = 0.8f; // Taille de la zone vers les yeux
+    private Transform pointYeux;
+    private float rayonDetectionYeux = 0.8f; // Taille de la zone vers les yeux
     private Transform pointBras;
     private float rayonDetectionBras = 0.3f; // Taille de la zone des bras (devant)
     private float rayonDetectionBras2 = 0.6f; // Taille de la zone des bras (devant et en bas)
@@ -34,6 +36,9 @@ public class Character : MonoBehaviour {
     private Transform pointTenirObjet;
     private LayerMask layerGround;
     private LayerMask layerCrate;
+    private LayerMask layerExitDoor;
+
+    private CameraFollow mainCamera;
 
     private GameObject key;
     public bool cleRecup = false;
@@ -42,6 +47,12 @@ public class Character : MonoBehaviour {
     private Rigidbody2D crateRb;
     private Collider2D crateToTake;
     private Collider2D crateCl;
+
+    private ExitDoor exitDoor;
+    //private Sprite openedExitDoor = Resources.Load<Sprite>("Sprites/Opened Exit Door");
+    //private Sprite closedExitDoor = Resources.Load<Sprite>("Sprites/Closed Exit Door");
+    //private Sprite openedExitDoor = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("Opened Exit Door t:Sprite")[0]));
+    //private Sprite closedExitDoor = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("Closed Exit Door t:Sprite")[0]));
 
     private Checkpoint checkpoint;
     public int checkpointNumero = 0;
@@ -53,13 +64,16 @@ public class Character : MonoBehaviour {
     void Start() {
         body = GetComponent<Rigidbody2D>();
         //spriteRenderer = GetComponent<SpriteRenderer>();
-        //pointYeux = transform.Find("Eyes");
+        pointYeux = transform.Find("Eyes");
         pointBras = transform.Find("Arms");
         pointPieds = transform.Find("Feet");
         pointTenirObjet = transform.Find("Holding");
         layerGround = LayerMask.GetMask("Ground");
         layerCrate = LayerMask.GetMask("Crate");
+        layerExitDoor = LayerMask.GetMask("Exit Door");
+        mainCamera = GameObject.FindGameObjectWithTag("MainCamera").GetComponent<CameraFollow>();
         key = GameObject.FindGameObjectWithTag("Key");
+        exitDoor = GameObject.FindGameObjectWithTag("Finish").GetComponent<ExitDoor>();
         vie = vieMax;
 
         keyRight = InputSystem.actions.FindAction("Droite");
@@ -85,6 +99,8 @@ public class Character : MonoBehaviour {
             else lacherCrate();
         }
         porterCrate();
+
+        ouvrirExitDoor();
 
         if (touchingDanger) {
             degat(100,0);
@@ -121,9 +137,6 @@ public class Character : MonoBehaviour {
         return Physics2D.OverlapCircle(pointBras.position, rayonDetectionBras, layerGround) ||
             Physics2D.OverlapCircle(pointBras.position, rayonDetectionBras, layerCrate);
     }
-    /*private bool isLookingExitDoor() {
-        return Physics2D.OverlapCircle(pointYeux.position, rayonDetectionYeux, layerExitDoor);
-    }*/
 
     // Détecter la collision
     private void OnCollisionEnter2D(Collision2D collision){
@@ -157,11 +170,24 @@ public class Character : MonoBehaviour {
                 checkpointNumero = checkpoint.numero;
             }
         }
+        if (collider.gameObject.CompareTag("Finish") && cleRecup){
+            reaparition = new Vector2(-24.5f, -2.27f);
+            respawn(reaparition, vieMax);
+            mainCamera.teleport(-19.058f, -15.077f, -19.058f, mainCamera.transform.position.y);
+        }
     }
 
     /*private void OnTriggerExit2D(Collider2D collider) {
 
     }*/
+
+    private void ouvrirExitDoor() {
+        if ((Physics2D.OverlapCircle(pointYeux.position, rayonDetectionYeux, layerExitDoor)) && cleRecup) {
+            exitDoor.setSprite(exitDoor.openedSprite);
+        } else {
+            exitDoor.setSprite(exitDoor.closedSprite);
+        }
+    }
 
     private void attraperCrate() {
         crateToTake = Physics2D.OverlapCircle(pointBras.position, rayonDetectionBras2, layerCrate);
