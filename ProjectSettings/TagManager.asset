@@ -9,6 +9,7 @@ TagManager:
   - Key
   - Enemy
   - Checkpoint
+  - Acid
   layers:
   - Default
   - TransparentFX
@@ -20,7 +21,7 @@ TagManager:
   - Character
   - Crate
   - Exit Door
-  - 
+  - Acid
   - 
   - 
   - 

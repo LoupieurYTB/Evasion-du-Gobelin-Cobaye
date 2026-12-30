@@ -1,7 +1,9 @@
+using Unity.Android.Gradle.Manifest;
 using Unity.VisualScripting;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using ColorUtility = UnityEngine.ColorUtility;
 
 public class Character : MonoBehaviour {
     [SerializeField] private float vitesse;
@@ -9,13 +11,17 @@ public class Character : MonoBehaviour {
     [SerializeField] private float saut;
     [SerializeField] private float vitesseGrimpe;
     [SerializeField] private float vieMax;
-    [SerializeField] public float vie;
+    [SerializeField] private float vie;
     [SerializeField] private Vector2 reaparition;
+    [SerializeField] public float graviteInitiale;
+    [SerializeField] private float vitesseColoration;
+
+    public bool gagne = false;
 
     private Rigidbody2D body;
 
     //private SpriteRenderer spriteRenderer;
-    public bool returned = false;
+    private bool returned = false;
 
     private InputAction keyLeft;
     private InputAction keyRight;
@@ -59,11 +65,16 @@ public class Character : MonoBehaviour {
 
     private bool touchingDanger = false;
     private bool touchingEnemy = false;
+    private bool touchingAcid = false;
+
+    private SpriteRenderer spriteRenderer;
+    private Color couleurInitiale;
+    private Color couleurAcide;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
         body = GetComponent<Rigidbody2D>();
-        //spriteRenderer = GetComponent<SpriteRenderer>();
+        spriteRenderer = GetComponent<SpriteRenderer>();
         pointYeux = transform.Find("Eyes");
         pointBras = transform.Find("Arms");
         pointPieds = transform.Find("Feet");
@@ -75,6 +86,9 @@ public class Character : MonoBehaviour {
         key = GameObject.FindGameObjectWithTag("Key");
         exitDoor = GameObject.FindGameObjectWithTag("Finish").GetComponent<ExitDoor>();
         vie = vieMax;
+        graviteInitiale = body.gravityScale;
+        couleurInitiale = spriteRenderer.color;
+        ColorUtility.TryParseHtmlString("#2F9147", out couleurAcide);
 
         keyRight = InputSystem.actions.FindAction("Droite");
         keyLeft = InputSystem.actions.FindAction("Gauche");
@@ -87,11 +101,18 @@ public class Character : MonoBehaviour {
     private void Awake() {
     }
 
+    // FixedUpdate is called once every fixed delay (0.02s), better for managing physics and collisions
+    private void FixedUpdate() {
+        if (!touchingAcid) deplacement(vitesse, saut);
+        else deplacement(vitesse * 0.15f, saut * 0.15f);
+
+        //gererChute();
+    }
+
     // Update is called once per frame
     void Update() {
-        deplacement(vitesse, saut);
-        //gererChute();
-        if (isTouchingWall() && crate == null && keyClimb.IsPressed() && (keyLeft.IsPressed() || keyRight.IsPressed())) {
+        if (keyClimb.IsPressed() && (keyLeft.IsPressed() || keyRight.IsPressed()))
+        {
             grimper(vitesseGrimpe);
         }
         if (keyGrab.WasPressedThisFrame()) {
@@ -103,12 +124,26 @@ public class Character : MonoBehaviour {
         ouvrirExitDoor();
 
         if (touchingDanger) {
-            degat(100,0);
+            degat(100,0,true);
         }
         if (touchingEnemy) {
-            degat(33,10);
+            degat(33,10,true);
         }
-        
+        if (touchingAcid) {
+            degat(15,0,false);
+            spriteRenderer.color = Color.Lerp ( // Transition de couleur
+                spriteRenderer.color, // De cette couleur
+                couleurAcide, // À cette couleur
+                vitesseColoration * Time.deltaTime // Dans cette durée
+            );
+        } else {
+            spriteRenderer.color = Color.Lerp (
+                spriteRenderer.color,
+                couleurInitiale,
+                vitesseColoration * Time.deltaTime
+            );
+        }
+
         // Régénération
         /*if (!touchingDanger && !touchingEnemy && vie < vieMax) vie += 5 * Time.deltaTime;
         else if (vie > vieMax) vie = vieMax;*/
@@ -170,16 +205,22 @@ public class Character : MonoBehaviour {
                 checkpointNumero = checkpoint.numero;
             }
         }
-        if (collider.gameObject.CompareTag("Finish") && cleRecup){
+        if (collider.gameObject.CompareTag("Finish") && cleRecup) {
+            gagne = true;
             reaparition = new Vector2(-24.5f, -2.27f);
             respawn(reaparition, vieMax);
             mainCamera.teleport(-19.058f, -15.077f, -19.058f, mainCamera.transform.position.y);
         }
+        if (collider.gameObject.CompareTag("Acid")){
+            touchingAcid = true;
+        }
     }
 
-    /*private void OnTriggerExit2D(Collider2D collider) {
-
-    }*/
+    private void OnTriggerExit2D(Collider2D collider) {
+        if (collider.gameObject.CompareTag("Acid")){
+            touchingAcid = false;
+        }
+    }
 
     private void ouvrirExitDoor() {
         if ((Physics2D.OverlapCircle(pointYeux.position, rayonDetectionYeux, layerExitDoor)) && cleRecup) {
@@ -217,16 +258,16 @@ public class Character : MonoBehaviour {
         }
     }
 
-    private void degat(float valeur, float recul) {
-        if (valeur < vie) {
-            vie -= valeur * Time.deltaTime * valeur;
+    private void degat(float valeur, float recul, bool infligeDuRecul) {
+        if (valeur < vie) vie -= valeur * Time.deltaTime * valeur;
+        else vie = 0;
 
+        if (infligeDuRecul) {
             // Infliger du recul au personnage pour montrer qu'il prend des dégâts et pour éviter qu'il en subisse trop
             if (!returned) body.linearVelocity = new Vector2(-recul, body.linearVelocity.y);
             else body.linearVelocity = new Vector2(recul, body.linearVelocity.y);
             body.linearVelocity = new Vector2(body.linearVelocity.x, recul);
         }
-        else vie = 0;
     }
 
     private void respawn(Vector2 reaparition, float vieMax) {
@@ -242,6 +283,7 @@ public class Character : MonoBehaviour {
         // Arrêter de détecter le toucher des éléments
         touchingDanger = false;
         touchingEnemy = false;
+        touchingAcid = false;
 
         regarderAdroite(); // Regarder à droite
         vie = vieMax; // Remettre la vie au maximum
@@ -275,11 +317,11 @@ public class Character : MonoBehaviour {
     }
     public void sauter(float puissance) {
         //transform.Translate(Vector2.up * Time.deltaTime * saut);
-        if (isOnGround()) body.linearVelocity = new Vector2(body.linearVelocity.x, puissance);
+        if (isOnGround() && !touchingAcid) body.linearVelocity = new Vector2(body.linearVelocity.x, puissance);
     }
 
     public void grimper(float vitesseMonter) {
-        body.linearVelocity = new Vector2(body.linearVelocity.x, vitesseMonter);
+        if (isTouchingWall() && crate == null && !touchingAcid) body.linearVelocity = new Vector2(body.linearVelocity.x, vitesseMonter);
     }
 
     public void deplacement(float vitesse, float saut) {

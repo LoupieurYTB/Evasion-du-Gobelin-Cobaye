@@ -28,7 +28,8 @@ public class CameraFollow : MonoBehaviour {
         }
     }
 
-    void LateUpdate() { // Called once per frame executed after Update
+    // LateUpdate is called once after Update, useful for elements that follows another one
+    void LateUpdate() {
         if (character == null) return;
 
         Vector3 positionCible = new Vector3(
