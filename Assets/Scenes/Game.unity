@@ -1371,8 +1371,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.01850776, y: 0.17890769}
-  m_Size: {x: 1.7179815, y: 0.82437664}
+  m_Offset: {x: 0.0031032779, y: 0.17890768}
+  m_Size: {x: 1.7875285, y: 0.8243856}
   m_Direction: 1
 --- !u!1 &324742688
 GameObject:
@@ -2223,8 +2223,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.015475, y: 0.19909598}
-  m_Size: {x: 1.6680797, y: 0.7839966}
+  m_Offset: {x: 0.020028677, y: 0.19909598}
+  m_Size: {x: 1.7014676, y: 0.7840022}
   m_Direction: 1
 --- !u!1 &516212967
 GameObject:
@@ -5158,9 +5158,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b09372dfdff517e4da970c466a4b5599, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  vitesseInitiale: 6
   vitesse: 6
   freinage: 100
-  saut: 15
+  puissanceSautInitiale: 15
+  puissanceSaut: 15
+  vitesseGrimpeInitiale: 4
   vitesseGrimpe: 4
   vieMax: 100
   vie: 100
@@ -5852,8 +5855,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.0438752, y: 0.21167365}
-  m_Size: {x: 1.6029227, y: 0.75883305}
+  m_Offset: {x: -0.09207223, y: 0.21097511}
+  m_Size: {x: 1.715184, y: 0.7602568}
   m_Direction: 1
 --- !u!1 &1704752788
 GameObject:

@@ -6,9 +6,12 @@ using UnityEngine.InputSystem;
 using ColorUtility = UnityEngine.ColorUtility;
 
 public class Character : MonoBehaviour {
+    [SerializeField] private float vitesseInitiale;
     [SerializeField] private float vitesse;
     [SerializeField] private float freinage;
-    [SerializeField] private float saut;
+    [SerializeField] private float puissanceSautInitiale;
+    [SerializeField] private float puissanceSaut;
+    [SerializeField] private float vitesseGrimpeInitiale;
     [SerializeField] private float vitesseGrimpe;
     [SerializeField] private float vieMax;
     [SerializeField] private float vie;
@@ -20,7 +23,6 @@ public class Character : MonoBehaviour {
 
     private Rigidbody2D body;
 
-    //private SpriteRenderer spriteRenderer;
     private bool returned = false;
 
     private InputAction keyLeft;
@@ -85,11 +87,17 @@ public class Character : MonoBehaviour {
         mainCamera = GameObject.FindGameObjectWithTag("MainCamera").GetComponent<CameraFollow>();
         key = GameObject.FindGameObjectWithTag("Key");
         exitDoor = GameObject.FindGameObjectWithTag("Finish").GetComponent<ExitDoor>();
-        vie = vieMax;
-        graviteInitiale = body.gravityScale;
         couleurInitiale = spriteRenderer.color;
         ColorUtility.TryParseHtmlString("#2F9147", out couleurAcide);
 
+        // Stats initiales
+        vitesse = vitesseInitiale;
+        vitesseGrimpe = vitesseGrimpeInitiale;
+        puissanceSaut = puissanceSautInitiale;
+        vie = vieMax;
+        graviteInitiale = body.gravityScale;
+
+        // Inputs
         keyRight = InputSystem.actions.FindAction("Droite");
         keyLeft = InputSystem.actions.FindAction("Gauche");
         keyJump = InputSystem.actions.FindAction("Sauter");
@@ -103,8 +111,8 @@ public class Character : MonoBehaviour {
 
     // FixedUpdate is called once every fixed delay (0.02s), better for managing physics and collisions
     private void FixedUpdate() {
-        if (!touchingAcid) deplacement(vitesse, saut);
-        else deplacement(vitesse * 0.15f, saut * 0.15f);
+        if (!touchingAcid) deplacement(vitesse, puissanceSaut);
+        else deplacement(vitesse * 0.15f, puissanceSaut * 0.15f);
 
         //gererChute();
     }
@@ -324,7 +332,7 @@ public class Character : MonoBehaviour {
         if (isTouchingWall() && crate == null && !touchingAcid) body.linearVelocity = new Vector2(body.linearVelocity.x, vitesseMonter);
     }
 
-    public void deplacement(float vitesse, float saut) {
+    public void deplacement(float vitesse, float puissanceSaut) {
         //bool keyRight = (Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed);
         //bool keyLeft = (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.aKey.isPressed);
         //bool keyJump = (Keyboard.current.upArrowKey.isPressed || Keyboard.current.spaceKey.isPressed || Keyboard.current.wKey.isPressed);
@@ -336,6 +344,6 @@ public class Character : MonoBehaviour {
             float nouvelleVitesseX = Mathf.MoveTowards(body.linearVelocity.x, 0f, freinage * Time.deltaTime);
             body.linearVelocity = new Vector2(nouvelleVitesseX, body.linearVelocity.y);
         }
-        if (keyJump.IsPressed()) sauter(saut);
+        if (keyJump.IsPressed()) sauter(puissanceSaut);
     }
 }

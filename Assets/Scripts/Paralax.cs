@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UIElements;
 
 public class Paralax : MonoBehaviour {
     [SerializeField] private float decalage;
