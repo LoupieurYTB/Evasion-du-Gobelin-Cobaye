@@ -31,9 +31,6 @@ public class Character : MonoBehaviour {
     private InputAction keyClimb;
     private InputAction keyGrab;
 
-    //private float multiplicateurChute = 2.5f; // Plus le chiffre est haut, plus il accélère vite
-    //private float vitesseChuteMax = -20f; // Limite pour éviter de tomber trop vite
-
     private Transform pointYeux;
     private float rayonDetectionYeux = 0.8f; // Taille de la zone vers les yeux
     private Transform pointBras;
@@ -57,10 +54,6 @@ public class Character : MonoBehaviour {
     private Collider2D crateCl;
 
     private ExitDoor exitDoor;
-    //private Sprite openedExitDoor = Resources.Load<Sprite>("Sprites/Opened Exit Door");
-    //private Sprite closedExitDoor = Resources.Load<Sprite>("Sprites/Closed Exit Door");
-    //private Sprite openedExitDoor = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("Opened Exit Door t:Sprite")[0]));
-    //private Sprite closedExitDoor = AssetDatabase.LoadAssetAtPath<Sprite>(AssetDatabase.GUIDToAssetPath(AssetDatabase.FindAssets("Closed Exit Door t:Sprite")[0]));
 
     private Checkpoint checkpoint;
     public int checkpointNumero = 0;
@@ -73,7 +66,7 @@ public class Character : MonoBehaviour {
     private Color couleurInitiale;
     private Color couleurAcide;
     private bool doubleJumpUnlocked = false;
-    private bool doubleJumpUse = false
+    private bool doubleJumpUse = false;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
@@ -105,9 +98,6 @@ public class Character : MonoBehaviour {
         keyJump = InputSystem.actions.FindAction("Sauter");
         keyClimb = InputSystem.actions.FindAction("Grimper");
         keyGrab = InputSystem.actions.FindAction("Attraper");
-
-       
-
     }
 
     // Is called when the script is loaded
@@ -119,11 +109,9 @@ public class Character : MonoBehaviour {
         if (!touchingAcid) deplacement(vitesse, puissanceSaut);
         else deplacement(vitesse * 0.15f, puissanceSaut * 0.15f);
 
-        if (isOnGround) && body.linearVelocity.y <= 0f){
+        if (isOnGround() && body.linearVelocity.y <= 0f){
             doubleJumpUse = false;
         }
-
-        //gererChute();
     }
 
     // Update is called once per frame
@@ -161,26 +149,11 @@ public class Character : MonoBehaviour {
             );
         }
 
-        // Régénération
-        /*if (!touchingDanger && !touchingEnemy && vie < vieMax) vie += 5 * Time.deltaTime;
-        else if (vie > vieMax) vie = vieMax;*/
-
         if (vie <= 0) {
             respawn(reaparition, vieMax);
         }
     }
 
-    /*private void gererChute() {
-        if (body.linearVelocity.y < 0) {
-            body.linearVelocity += Vector2.up * Physics2D.gravity.y * (multiplicateurChute - 1) * Time.deltaTime;
-
-            if (body.linearVelocity.y < vitesseChuteMax) {
-                body.linearVelocity = new Vector2(body.linearVelocity.x, vitesseChuteMax);
-            }
-        }
-    }*/
-
-    // Détecter si les pieds touchent le sol
     private bool isOnGround() {
         return Physics2D.OverlapCircle(pointPieds.position, rayonDetectionPieds, layerGround) ||
             Physics2D.OverlapCircle(pointPieds.position, rayonDetectionPieds, layerCrate);
@@ -311,7 +284,7 @@ public class Character : MonoBehaviour {
         regarderAdroite(); // Regarder à droite
         vie = vieMax; // Remettre la vie au maximum
 
-        doubleJumpUlocked = false; // Désactiver le double saut
+        doubleJumpUnlocked = false; // Désactiver le double saut
         doubleJumpUse = false; // Réinitialiser l'utilisation du double saut
 
         // Relâcher la clé et la remettre à sa position
@@ -330,35 +303,33 @@ public class Character : MonoBehaviour {
     }
 
     public void droite(float vitesse) {
-        //transform.Translate(Vector2.right * Time.deltaTime * vitesse);
         body.linearVelocity = new Vector2(vitesse, body.linearVelocity.y);
-        //spriteRenderer.flipX = false; // Regarder à droite
         regarderAdroite();
     }
     public void gauche(float vitesse) {
-        //transform.Translate(Vector2.left * Time.deltaTime * vitesse);
         body.linearVelocity = new Vector2(-vitesse, body.linearVelocity.y);
-        //spriteRenderer.flipX = true; // Regarder à gauche
         regarderAgauche();
     }
     public void sauter(float puissance) {
-        //transform.Translate(Vector2.up * Time.deltaTime * saut);
-        if (isOnGround() && !touchingAcid) body.linearVelocity = new Vector2(body.linearVelocity.x, puissance);
+        if (!touchingAcid) {
+            if (isOnGround() && !touchingAcid) {
+                body.linearVelocity = new Vector2(body.linearVelocity.x, puissance);
+            }
+        }
     }
-    else if (doubleJumpUnlocked && !doubleJumpUse && !isOnGround() && !touchingAcid) {
-        body.linearVelocity = new Vector2(body.linearVelocity.x, puissance);
-    doubleJumpUse = true; // Marquer que le double saut a été utilisé
-    })
 
+    public void sauterDansLesAirs(float puissance) {
+        if (!touchingAcid && !isOnGround() && doubleJumpUnlocked && !doubleJumpUse) {
+            body.linearVelocity = new Vector2(body.linearVelocity.x, puissance);
+            doubleJumpUse = true; // Marquer que le double saut a été utilisé
+        }
+    }
+    
     public void grimper(float vitesseMonter) {
         if (isTouchingWall() && crate == null && !touchingAcid) body.linearVelocity = new Vector2(body.linearVelocity.x, vitesseMonter);
     }
 
     public void deplacement(float vitesse, float puissanceSaut) {
-        //bool keyRight = (Keyboard.current.rightArrowKey.isPressed || Keyboard.current.dKey.isPressed);
-        //bool keyLeft = (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.aKey.isPressed);
-        //bool keyJump = (Keyboard.current.upArrowKey.isPressed || Keyboard.current.spaceKey.isPressed || Keyboard.current.wKey.isPressed);
-
         if (keyRight.IsPressed() && !keyLeft.IsPressed()) droite(vitesse);
         else if (keyLeft.IsPressed() && !keyRight.IsPressed()) gauche(vitesse);
         else {
@@ -366,6 +337,7 @@ public class Character : MonoBehaviour {
             float nouvelleVitesseX = Mathf.MoveTowards(body.linearVelocity.x, 0f, freinage * Time.deltaTime);
             body.linearVelocity = new Vector2(nouvelleVitesseX, body.linearVelocity.y);
         }
-        if (keyJump.WasPressedThisFrame()) sauter(puissanceSaut);
+        if (keyJump.IsPressed() && !doubleJumpUnlocked) sauter(puissanceSaut);
+        else if (keyJump.WasPressedThisFrame()) sauterDansLesAirs(puissanceSaut); // Pour le double jump
     }
 }
