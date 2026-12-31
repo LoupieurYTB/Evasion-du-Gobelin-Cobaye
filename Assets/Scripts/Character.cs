@@ -186,7 +186,7 @@ public class Character : MonoBehaviour {
         if (collision.gameObject.CompareTag("Danger")){
             touchingDanger = true;
         }
-        if (collision.gameObject.CompareTag("Enemy")) {
+        if (collision.gameObject.CompareTag("Enemy") || collision.gameObject.GetComponent<Circlewithspikes>() != null) {
             touchingEnemy = true;
         }
     }
@@ -195,7 +195,7 @@ public class Character : MonoBehaviour {
         if (collision.gameObject.CompareTag("Danger")){
             touchingDanger = false;
         }
-        if (collision.gameObject.CompareTag("Enemy")){
+        if (collision.gameObject.CompareTag("Enemy") || collision.gameObject.GetComponent<Circlewithspikes>() != null){
             touchingEnemy = false;
         }
     }
