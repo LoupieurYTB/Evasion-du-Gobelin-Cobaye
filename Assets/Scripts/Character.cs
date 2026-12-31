@@ -72,6 +72,8 @@ public class Character : MonoBehaviour {
     private SpriteRenderer spriteRenderer;
     private Color couleurInitiale;
     private Color couleurAcide;
+    private bool doubleJumpUnlocked = false;
+    private bool doubleJumpUse = false
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
@@ -103,6 +105,9 @@ public class Character : MonoBehaviour {
         keyJump = InputSystem.actions.FindAction("Sauter");
         keyClimb = InputSystem.actions.FindAction("Grimper");
         keyGrab = InputSystem.actions.FindAction("Attraper");
+
+       
+
     }
 
     // Is called when the script is loaded
@@ -113,6 +118,10 @@ public class Character : MonoBehaviour {
     private void FixedUpdate() {
         if (!touchingAcid) deplacement(vitesse, puissanceSaut);
         else deplacement(vitesse * 0.15f, puissanceSaut * 0.15f);
+
+        if (isOnGround) && body.linearVelocity.y <= 0f){
+            doubleJumpUse = false;
+        }
 
         //gererChute();
     }
@@ -221,6 +230,12 @@ public class Character : MonoBehaviour {
         }
         if (collider.gameObject.CompareTag("Acid")){
             touchingAcid = true;
+
+        DoubleJumpPotion potion = collider.GetComponent<DoubleJumpPotion>();
+        if (potion != null) {
+            doubleJumpUnlocked = true;
+            Destroy(potion.gameObject); // Détruire la potion après l'avoir ramassée
+            }
         }
     }
 
@@ -296,6 +311,9 @@ public class Character : MonoBehaviour {
         regarderAdroite(); // Regarder à droite
         vie = vieMax; // Remettre la vie au maximum
 
+        doubleJumpUlocked = false; // Désactiver le double saut
+        doubleJumpUse = false; // Réinitialiser l'utilisation du double saut
+
         // Relâcher la clé et la remettre à sa position
         cleRecup = false;
         key.SetActive(true);
@@ -327,6 +345,10 @@ public class Character : MonoBehaviour {
         //transform.Translate(Vector2.up * Time.deltaTime * saut);
         if (isOnGround() && !touchingAcid) body.linearVelocity = new Vector2(body.linearVelocity.x, puissance);
     }
+    else if (doubleJumpUnlocked && !doubleJumpUse && !isOnGround() && !touchingAcid) {
+        body.linearVelocity = new Vector2(body.linearVelocity.x, puissance);
+    doubleJumpUse = true; // Marquer que le double saut a été utilisé
+    })
 
     public void grimper(float vitesseMonter) {
         if (isTouchingWall() && crate == null && !touchingAcid) body.linearVelocity = new Vector2(body.linearVelocity.x, vitesseMonter);
@@ -344,6 +366,6 @@ public class Character : MonoBehaviour {
             float nouvelleVitesseX = Mathf.MoveTowards(body.linearVelocity.x, 0f, freinage * Time.deltaTime);
             body.linearVelocity = new Vector2(nouvelleVitesseX, body.linearVelocity.y);
         }
-        if (keyJump.IsPressed()) sauter(puissanceSaut);
+        if (keyJump.WasPressedThisFrame()) sauter(puissanceSaut);
     }
 }
