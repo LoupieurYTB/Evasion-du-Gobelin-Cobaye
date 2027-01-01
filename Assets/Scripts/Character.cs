@@ -65,11 +65,15 @@ public class Character : MonoBehaviour {
     private SpriteRenderer spriteRenderer;
     private Color couleurInitiale;
     private Color couleurAcide;
+
+    //DoubleJumpPotion potion;
     private bool doubleJumpUnlocked = false;
     private bool doubleJumpUse = false;
+    private float doubleJumpDuration = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
+        // Définition des valeurs d'objet
         body = GetComponent<Rigidbody2D>();
         spriteRenderer = GetComponent<SpriteRenderer>();
         pointYeux = transform.Find("Eyes");
@@ -100,15 +104,13 @@ public class Character : MonoBehaviour {
         keyGrab = InputSystem.actions.FindAction("Attraper");
     }
 
-    // Is called when the script is loaded
-    private void Awake() {
-    }
-
     // FixedUpdate is called once every fixed delay (0.02s), better for managing physics and collisions
     private void FixedUpdate() {
+        // Faire déplacer et sauter le personnage
         if (!touchingAcid) deplacement(vitesse, puissanceSaut);
         else deplacement(vitesse * 0.15f, puissanceSaut * 0.15f);
 
+        // Empêcher de double jump plusieurs fois après avoir déjà double jump
         if (isOnGround() && body.linearVelocity.y <= 0f){
             doubleJumpUse = false;
         }
@@ -116,18 +118,22 @@ public class Character : MonoBehaviour {
 
     // Update is called once per frame
     void Update() {
-        if (keyClimb.IsPressed() && (keyLeft.IsPressed() || keyRight.IsPressed()))
-        {
+        // Grimper
+        if (keyClimb.IsPressed() && (keyLeft.IsPressed() || keyRight.IsPressed())) {
             grimper(vitesseGrimpe);
         }
+
+        // Porter/Lâcher une caisse
         if (keyGrab.WasPressedThisFrame()) {
             if (crate == null) attraperCrate();
             else lacherCrate();
         }
         porterCrate();
 
+        // Vérifier d'ouvrir la porte de sortie
         ouvrirExitDoor();
 
+        // Actions après la détection du toucher
         if (touchingDanger) {
             degat(100,0,true);
         }
@@ -142,16 +148,25 @@ public class Character : MonoBehaviour {
                 vitesseColoration * Time.deltaTime // Dans cette durée
             );
         } else {
-            spriteRenderer.color = Color.Lerp (
+            spriteRenderer.color = Color.Lerp ( // Reset la couleur
                 spriteRenderer.color,
                 couleurInitiale,
                 vitesseColoration * Time.deltaTime
             );
         }
 
+        // Faire respawn quand le joueur meurt car il n'a plus de vie
         if (vie <= 0) {
             respawn(reaparition, vieMax);
         }
+
+        // Timer des effets
+        if (doubleJumpDuration > 0 && doubleJumpUnlocked) {
+            doubleJumpDuration -= 1 * Time.deltaTime;
+        } else {
+            clearDoubleJumpEffect();
+        }
+        /// Faire pareil pour les autres effets à venir
     }
 
     private bool isOnGround() {
@@ -201,14 +216,15 @@ public class Character : MonoBehaviour {
             respawn(reaparition, vieMax);
             mainCamera.teleport(-19.058f, -15.077f, -19.058f, mainCamera.transform.position.y);
         }
-        if (collider.gameObject.CompareTag("Acid")){
+        if (collider.gameObject.CompareTag("Acid")) {
             touchingAcid = true;
-
-        DoubleJumpPotion potion = collider.GetComponent<DoubleJumpPotion>();
-        if (potion != null) {
-            doubleJumpUnlocked = true;
-            Destroy(potion.gameObject); // Détruire la potion après l'avoir ramassée
-            }
+        }
+        if (collider.gameObject.CompareTag("DoubleJumpPotion")) {
+            //potion = collider.GetComponent<DoubleJumpPotion>();
+            //if (potion != null) {
+                giveDoubleJumpEffect(5);
+                //Destroy(potion.gameObject); // Détruire la potion après l'avoir ramassée
+            //}
         }
     }
 
@@ -286,10 +302,22 @@ public class Character : MonoBehaviour {
 
         doubleJumpUnlocked = false; // Désactiver le double saut
         doubleJumpUse = false; // Réinitialiser l'utilisation du double saut
+        doubleJumpDuration = 0;
 
         // Relâcher la clé et la remettre à sa position
         cleRecup = false;
         key.SetActive(true);
+    }
+
+    private void giveDoubleJumpEffect(float duration) {
+        doubleJumpUnlocked = true;
+        doubleJumpUse = false;
+        doubleJumpDuration = duration;
+    }
+    private void clearDoubleJumpEffect() {
+        doubleJumpUnlocked = false;
+        doubleJumpUse = false;
+        doubleJumpDuration = 0;
     }
 
     public void regarderAdroite() {
@@ -330,14 +358,13 @@ public class Character : MonoBehaviour {
     }
 
     public void deplacement(float vitesse, float puissanceSaut) {
-        if (keyRight.IsPressed() && !keyLeft.IsPressed()) droite(vitesse);
-        else if (keyLeft.IsPressed() && !keyRight.IsPressed()) gauche(vitesse);
-        else {
-            // Freiner
+        if (keyRight.IsPressed() && !keyLeft.IsPressed()) droite(vitesse); // Aller à droite
+        else if (keyLeft.IsPressed() && !keyRight.IsPressed()) gauche(vitesse); // Aller à gauche
+        else { // Freiner
             float nouvelleVitesseX = Mathf.MoveTowards(body.linearVelocity.x, 0f, freinage * Time.deltaTime);
             body.linearVelocity = new Vector2(nouvelleVitesseX, body.linearVelocity.y);
         }
-        if (keyJump.IsPressed() && !doubleJumpUnlocked) sauter(puissanceSaut);
-        else if (keyJump.WasPressedThisFrame()) sauterDansLesAirs(puissanceSaut); // Pour le double jump
+        if (keyJump.IsPressed()) sauter(puissanceSaut); // Sauter
+        if (keyJump.WasPressedThisFrame()) sauterDansLesAirs(puissanceSaut); // Faire un double jump
     }
 }

@@ -1,23 +1,18 @@
 using UnityEngine;
 
-public class TourDroite : MonoBehaviour
-{
+public class TourDroite : MonoBehaviour {
     [SerializeField] private GameObject bulletPrefab;
     [SerializeField] private Transform bulletSpawn;
 
-    public Vector2 GetDirection()
-    {
-        return Vector2.right;
-    }
+    GameObject balle;
 
-    public void Tirer()
-    {
-        GameObject balle = Instantiate(
+    public void Tirer() {
+        balle = Instantiate(
             bulletPrefab,
             bulletSpawn.position,
             Quaternion.identity
         );
 
-        balle.GetComponent<Bullet>().SetDirection(GetDirection());
+        balle.GetComponent<Bullet>().SetDirection(Vector2.right);
     }
 }
