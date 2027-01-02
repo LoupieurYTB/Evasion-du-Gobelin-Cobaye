@@ -2446,7 +2446,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39bf20f75b4308e4b991d05ff68664c1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  character: {fileID: 1512249093}
+  toFollow: {fileID: 1512249093}
   decalageX: 0.5
   vitesse: 10
   limiteMinX: 0

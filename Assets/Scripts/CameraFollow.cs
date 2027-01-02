@@ -2,11 +2,12 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class CameraFollow : MonoBehaviour {
-    [SerializeField] private Transform character;
+    [SerializeField] private Transform toFollow;
     [SerializeField] private float decalageX;
     [SerializeField] private float vitesse;
     [SerializeField] public float limiteMinX;
     [SerializeField] public float limiteMaxX;
+    private Vector3 positionCible;
 
     private InputAction keyLeft;
     private InputAction keyRight;
@@ -30,10 +31,10 @@ public class CameraFollow : MonoBehaviour {
 
     // LateUpdate is called once after Update, useful for elements that follows another one
     void LateUpdate() {
-        if (character == null) return;
+        if (toFollow == null) return;
 
-        Vector3 positionCible = new Vector3(
-            character.position.x + decalageX * direction,
+        positionCible = new Vector3(
+            toFollow.position.x + decalageX * direction,
             transform.position.y,
             transform.position.z
         );

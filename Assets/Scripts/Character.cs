@@ -1,6 +1,4 @@
-using Unity.Android.Gradle.Manifest;
 using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using ColorUtility = UnityEngine.ColorUtility;
@@ -70,6 +68,7 @@ public class Character : MonoBehaviour {
     private bool doubleJumpUnlocked = false;
     private bool doubleJumpUse = false;
     private float doubleJumpDuration = 0;
+    private bool sautDemande = false; // Appui sur saut lu dans Update, utilise dans FixedUpdate
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start() {
@@ -118,6 +117,9 @@ public class Character : MonoBehaviour {
 
     // Update is called once per frame
     void Update() {
+        // Memoriser l'appui sur saut pour ne pas le rater dans FixedUpdate
+        if (keyJump.WasPressedThisFrame()) sautDemande = true;
+
         // Grimper
         if (keyClimb.IsPressed() && (keyLeft.IsPressed() || keyRight.IsPressed())) {
             grimper(vitesseGrimpe);
@@ -365,6 +367,7 @@ public class Character : MonoBehaviour {
             body.linearVelocity = new Vector2(nouvelleVitesseX, body.linearVelocity.y);
         }
         if (keyJump.IsPressed()) sauter(puissanceSaut); // Sauter
-        if (keyJump.WasPressedThisFrame()) sauterDansLesAirs(puissanceSaut); // Faire un double jump
+        if (sautDemande) sauterDansLesAirs(puissanceSaut); // Faire un double jump
+        sautDemande = false;
     }
 }

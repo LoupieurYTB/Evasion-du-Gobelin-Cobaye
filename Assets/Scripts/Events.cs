@@ -16,8 +16,12 @@ public class Events {
     // Fonctions globales exécutées par les events
     static void SetGameScene() {
         SceneManager.LoadScene("Game");
+        GlobalVariables.inMenu = false;
     }
     static void SetMenuScene() {
-        SceneManager.LoadScene("Menu");
+        if (!GlobalVariables.inMenu) {
+            SceneManager.LoadScene("Menu");
+            GlobalVariables.inMenu = true;
+        }
     }
 }
